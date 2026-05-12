@@ -16,18 +16,32 @@ const Register = () => {
     e.preventDefault();
     setError('');
 
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedName || !normalizedEmail || !password || !confirmPassword) {
+      setError('All fields are required');
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError('Passwords do not match');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long');
       return;
     }
 
     setLoading(true);
 
     try {
-      await register(name, email, password, confirmPassword);
+      await register(normalizedName, normalizedEmail, password, confirmPassword);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      const message = err.response?.data?.errors?.join(', ') || err.response?.data?.message || err.message || 'Registration failed';
+      setError(message);
     } finally {
       setLoading(false);
     }

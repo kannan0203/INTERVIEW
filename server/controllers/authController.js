@@ -5,10 +5,12 @@ const authController = {
   // User Registration
   register: async (req, res, next) => {
     try {
-      const { name, email, password, confirmPassword } = req.body;
+      let { name, email, password, confirmPassword } = req.body;
+      const normalizedName = name?.trim();
+      const normalizedEmail = email?.trim().toLowerCase();
 
       // Validation
-      if (!name || !email || !password || !confirmPassword) {
+      if (!normalizedName || !normalizedEmail || !password || !confirmPassword) {
         return res.status(400).json({ message: 'All fields are required' });
       }
 
@@ -16,14 +18,18 @@ const authController = {
         return res.status(400).json({ message: 'Passwords do not match' });
       }
 
+      if (password.length < 6) {
+        return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+      }
+
       // Check if user exists
-      const existingUser = await User.findOne({ email });
+      const existingUser = await User.findOne({ email: normalizedEmail });
       if (existingUser) {
         return res.status(409).json({ message: 'Email already registered' });
       }
 
       // Create new user
-      const user = new User({ name, email, password });
+      const user = new User({ name: normalizedName, email: normalizedEmail, password });
       await user.save();
 
       // Generate token
@@ -49,13 +55,14 @@ const authController = {
   login: async (req, res, next) => {
     try {
       const { email, password } = req.body;
+      const normalizedEmail = email?.trim().toLowerCase();
 
-      if (!email || !password) {
+      if (!normalizedEmail || !password) {
         return res.status(400).json({ message: 'Email and password are required' });
       }
 
       // Find user
-      const user = await User.findOne({ email });
+      const user = await User.findOne({ email: normalizedEmail });
       if (!user) {
         return res.status(401).json({ message: 'Invalid credentials' });
       }

@@ -23,10 +23,10 @@ export const AuthProvider = ({ children }) => {
     } else {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   const login = async (email, password) => {
-    const res = await authAPI.login({ email, password });
+    const res = await authAPI.login({ email: email.trim().toLowerCase(), password });
     localStorage.setItem('token', res.data.token);
     setToken(res.data.token);
     setUser(res.data.user);
@@ -34,7 +34,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (name, email, password, confirmPassword) => {
-    const res = await authAPI.register({ name, email, password, confirmPassword });
+    const res = await authAPI.register({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+      confirmPassword,
+    });
     localStorage.setItem('token', res.data.token);
     setToken(res.data.token);
     setUser(res.data.user);
